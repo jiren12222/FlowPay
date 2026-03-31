@@ -50,6 +50,31 @@ Every package extends `tsconfig.base.json` which sets `composite: true`. The roo
 
 ## Packages
 
+### `artifacts/api-server` (`@workspace/api-server`) — FlowPay AI Backend
+
+#### FlowPay modules (`src/flowpay/`)
+
+- `ai.ts` — Parses natural language commands into structured payment rules (token, amount, recipient, frequency)
+- `payments.ts` — Executes payments via the Bags API (`BAGS_API_KEY` env var). Falls back to simulation mode if key is absent.
+- `scheduler.ts` — In-memory rule store + setInterval scheduler (60s tick). Executes due rules automatically; reschedules recurring ones; removes one-time rules after execution.
+
+#### FlowPay API endpoints
+
+| Method | Path | Description |
+|--------|------|-------------|
+| `GET`  | `/api/status` | Server status + active rule count |
+| `POST` | `/api/create-rule` | Create rule from natural language (`{ command: "..." }`) |
+| `GET`  | `/api/rules` | List all active rules |
+| `GET`  | `/api/rules/:id` | Get single rule |
+| `DELETE` | `/api/rules/:id` | Delete a rule |
+
+Supported tokens: USDT, USDC, ETH, SOL
+Supported frequencies: once, hourly, daily, weekly, monthly
+
+Set `BAGS_API_KEY` in Replit Secrets to enable live Bags API execution. Without it, payments run in simulation mode with logged fake tx hashes.
+
+---
+
 ### `artifacts/api-server` (`@workspace/api-server`)
 
 Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.
