@@ -11,8 +11,24 @@
 import { Router, type IRouter } from "express";
 import { parseCommand } from "../flowpay/ai";
 import { addRule, getAllRules, getRuleById, deleteRule } from "../flowpay/scheduler";
+import { verifyApiKey } from "../flowpay/payments";
 
 const router: IRouter = Router();
+
+/**
+ * GET /api/verify-key — Check whether the configured Bags API key is valid
+ */
+router.get("/verify-key", async (_req, res) => {
+  const result = await verifyApiKey();
+  res.status(result.valid ? 200 : 400).json({
+    success: result.valid,
+    bagsApiConfigured: !!process.env["BAGS_API_KEY"],
+    ...result,
+    note: result.valid
+      ? "API key accepted. Note: bags.fm is a Solana token-launch platform — direct payment transfers require an on-chain signing wallet."
+      : "API key rejected or unreachable. Payments will run in simulation mode until a valid key is provided.",
+  });
+});
 
 /**
  * GET /api/status — FlowPay server status (proxy-accessible version of GET /)
