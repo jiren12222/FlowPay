@@ -1,0 +1,27 @@
+kind = "mobile"
+previewPath = "/"
+title = "FlowPay AI"
+version = "1.0.0"
+id = "artifacts/flowpay-ai"
+router = "expo-domain"
+
+[[integratedSkills]]
+name = "expo"
+version = "1.0.0"
+
+[[services]]
+ensurePreviewReachable = "/status"
+name = "expo"
+paths = [ "/" ]
+localPort = 18658
+
+[services.development]
+run = "pnpm --filter @workspace/flowpay-ai run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/flowpay-ai", "run", "build" ]
+run = [ "pnpm", "--filter", "@workspace/flowpay-ai", "run", "serve" ]
+
+[services.env]
+PORT = "18658"
+BASE_PATH = "/"

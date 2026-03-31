@@ -1,0 +1,14 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "xCGqXWDD68Xbti6tr_S5d"
+uri = "file://artifacts/flowpay-ai/assets/images/icon.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "v-AwaBZt4c8dYty93Ahc1"
+uri = "file://artifacts/flowpay-ai/assets/images/splash-icon.png"
+type = "image"
+title = "generated_image"
