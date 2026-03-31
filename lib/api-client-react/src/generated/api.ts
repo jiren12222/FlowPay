@@ -5,15 +5,23 @@
  * API specification
  * OpenAPI spec version: 0.1.0
  */
-import { useQuery } from "@tanstack/react-query";
+import { useMutation, useQuery } from "@tanstack/react-query";
 import type {
+  MutationFunction,
   QueryFunction,
   QueryKey,
+  UseMutationOptions,
+  UseMutationResult,
   UseQueryOptions,
   UseQueryResult,
 } from "@tanstack/react-query";
 
-import type { HealthStatus } from "./api.schemas";
+import type {
+  HealthStatus,
+  WalletInfo,
+  WalletSendRequest,
+  WalletSendResult,
+} from "./api.schemas";
 
 import { customFetch } from "../custom-fetch";
 import type { ErrorType } from "../custom-fetch";
@@ -98,4 +106,112 @@ export function useHealthCheck<
   };
 
   return { ...query, queryKey: queryOptions.queryKey };
+}
+
+// ─── Wallet ─────────────────────────────────────────────────────────────────
+
+/**
+ * Get inbuilt wallet info and balances
+ * @summary Get wallet
+ */
+export const getWalletUrl = () => {
+  return `/api/wallet`;
+};
+
+export const getWallet = async (options?: RequestInit): Promise<WalletInfo> => {
+  return customFetch<WalletInfo>(getWalletUrl(), { ...options, method: "GET" });
+};
+
+export const getWalletQueryKey = () => {
+  return [`/api/wallet`] as const;
+};
+
+export const getWalletQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWallet>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getWallet>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+  const queryKey = queryOptions?.queryKey ?? getWalletQueryKey();
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof getWallet>>> = ({
+    signal,
+  }) => getWallet({ signal, ...requestOptions });
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWallet>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetWalletQueryResult = NonNullable<Awaited<ReturnType<typeof getWallet>>>;
+export type GetWalletQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get inbuilt wallet info and balances
+ */
+export function useGetWallet<
+  TData = Awaited<ReturnType<typeof getWallet>>,
+  TError = ErrorType<unknown>,
+>(options?: {
+  query?: UseQueryOptions<Awaited<ReturnType<typeof getWallet>>, TError, TData>;
+  request?: SecondParameter<typeof customFetch>;
+}): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getWalletQueryOptions(options);
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * Execute an immediate payment from the wallet
+ * @summary Wallet send
+ */
+export const walletSendUrl = () => {
+  return `/api/wallet/send`;
+};
+
+export const walletSend = async (
+  walletSendRequest: WalletSendRequest,
+  options?: RequestInit,
+): Promise<WalletSendResult> => {
+  return customFetch<WalletSendResult>(walletSendUrl(), {
+    ...options,
+    method: "POST",
+    body: JSON.stringify(walletSendRequest),
+  });
+};
+
+export type WalletSendMutationResult = NonNullable<Awaited<ReturnType<typeof walletSend>>>;
+export type WalletSendMutationBody = WalletSendRequest;
+export type WalletSendMutationError = ErrorType<unknown>;
+
+/**
+ * @summary Wallet send
+ */
+export function useWalletSend(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof walletSend>>,
+    WalletSendMutationError,
+    { data: WalletSendRequest }
+  >;
+  request?: SecondParameter<typeof customFetch>;
+}): UseMutationResult<
+  Awaited<ReturnType<typeof walletSend>>,
+  WalletSendMutationError,
+  { data: WalletSendRequest }
+> {
+  const { mutation: mutationOptions, request: requestOptions } = options ?? {};
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof walletSend>>,
+    { data: WalletSendRequest }
+  > = ({ data }) => walletSend(data, requestOptions);
+
+  return useMutation<
+    Awaited<ReturnType<typeof walletSend>>,
+    WalletSendMutationError,
+    { data: WalletSendRequest }
+  >({ mutationFn, ...mutationOptions });
 }

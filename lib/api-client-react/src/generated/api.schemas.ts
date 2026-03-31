@@ -8,3 +8,39 @@
 export interface HealthStatus {
   status: string;
 }
+
+export interface WalletBalances {
+  sol: string;
+  usdt: string;
+  usdc: string;
+}
+
+export interface WalletInfo {
+  address: string;
+  network: string;
+  balances: WalletBalances;
+  funded: boolean;
+  persisted: boolean;
+  /**
+   * Only present when WALLET_PRIVATE_KEY env var is NOT set (first run).
+   * Save this value as WALLET_PRIVATE_KEY in Replit Secrets immediately.
+   */
+  privateKeyExport?: string;
+}
+
+export interface WalletSendRequest {
+  token: "SOL" | "USDT" | "USDC" | "ETH";
+  amount: string;
+  recipient: string;
+}
+
+export interface WalletSendResult {
+  success: boolean;
+  txHash?: string;
+  simulated: boolean;
+  error?: string;
+  token: string;
+  amount: string;
+  recipient: string;
+  executedAt: string;
+}

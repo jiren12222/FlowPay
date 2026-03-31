@@ -10,6 +10,8 @@ servers:
 tags:
   - name: health
     description: Health operations
+  - name: wallet
+    description: Inbuilt Solana wallet
 paths:
   /healthz:
     get:
@@ -24,6 +26,36 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+  /wallet:
+    get:
+      operationId: getWallet
+      tags: [wallet]
+      summary: Get inbuilt wallet info and balances
+      responses:
+        "200":
+          description: Wallet info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalletInfo"
+  /wallet/send:
+    post:
+      operationId: walletSend
+      tags: [wallet]
+      summary: Execute an immediate payment from the wallet
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/WalletSendRequest"
+      responses:
+        "200":
+          description: Payment result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WalletSendResult"
 components:
   schemas:
     HealthStatus:
@@ -33,4 +65,80 @@ components:
           type: string
       required:
         - status
-
+    WalletBalances:
+      type: object
+      properties:
+        sol:
+          type: string
+        usdt:
+          type: string
+        usdc:
+          type: string
+      required:
+        - sol
+        - usdt
+        - usdc
+    WalletInfo:
+      type: object
+      properties:
+        address:
+          type: string
+        network:
+          type: string
+        balances:
+          $ref: "#/components/schemas/WalletBalances"
+        funded:
+          type: boolean
+        persisted:
+          type: boolean
+        privateKeyExport:
+          type: string
+          description: >
+            Only present when WALLET_PRIVATE_KEY env var is NOT set (first run).
+            Save this value as WALLET_PRIVATE_KEY in Replit Secrets immediately.
+      required:
+        - address
+        - network
+        - balances
+        - funded
+        - persisted
+    WalletSendRequest:
+      type: object
+      properties:
+        token:
+          type: string
+          enum: [SOL, USDT, USDC, ETH]
+        amount:
+          type: string
+        recipient:
+          type: string
+      required:
+        - token
+        - amount
+        - recipient
+    WalletSendResult:
+      type: object
+      properties:
+        success:
+          type: boolean
+        txHash:
+          type: string
+        simulated:
+          type: boolean
+        error:
+          type: string
+        token:
+          type: string
+        amount:
+          type: string
+        recipient:
+          type: string
+        executedAt:
+          type: string
+      required:
+        - success
+        - simulated
+        - token
+        - amount
+        - recipient
+        - executedAt
